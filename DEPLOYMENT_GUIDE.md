@@ -36,6 +36,14 @@ Use only the host from the Neon connection dialog. Supply separate credentials a
 
 ## 3. Render
 
+### Maven builds and HTTP 429
+
+Use a normal deploy of the latest commit so Render can reuse Docker layers. The parent is Spring Boot 3.5.7 with an empty relativePath. The build runs on Java 21. A POM-only test-compile step resolves the project dependencies into a builder-only layer before src is copied. The next layer runs Maven verify with the actual sources and tests, including packaging. A new builder, changed POM or changed build inputs may require new downloads. Verification may also download extra plugins. No Maven cache or settings are copied into the runtime image.
+
+Each Maven phase has up to four attempts for temporary transfer failures, with waits of 15, 45 and 90 seconds. Maven rechecks missing releases and uses strict checksums. After two rate-limited attempts the builder switches Central to [Google's HTTPS mirror](https://docs.cloud.google.com/docs/buildpacks/java) and remembers that choice for the next layer. No Render mirror variable or repository credential is needed. Compilation, test and integrity errors require action, not retries. If both hosts are throttled, wait before redeploying and give Render support the build ID, failing host, status and UTC time. Repeated cache clears cause additional downloads.
+
+To reproduce locally from the project root, run `docker build --progress=plain -t detouriq:local -f backend/Dockerfile backend`. Run `bash backend/test-build-retry.sh` to exercise simulated failures without network requests.
+
 Leave **Docker Command** and **Pre-Deploy Command** empty. The [Docker runtime](https://render.com/docs/docker) uses the image CMD. The launcher checks basic prerequisites and execs Java as PID 1. Flyway runs during Spring startup. For a silent exit, use the [startup investigation](RENDER_STARTUP.md).
 
 Choose the final Vercel production domain in advance. Use the exact assigned domain once known and update FRONTEND_URL if it changes. Import render.yaml as a Blueprint or configure one Docker web service manually. Choose branch main, root directory backend, Dockerfile ./Dockerfile and context . relative to that root. No custom start or build command is needed. The Java 21 non-root image starts the packaged jar. Render terminates HTTPS. The service listens on 0.0.0.0 and the supplied PORT. Health check path is /actuator/health. The blueprint requests a free instance and disables automatic deploys. Confirm availability before continuing.

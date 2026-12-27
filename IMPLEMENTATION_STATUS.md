@@ -1,5 +1,15 @@
 # Implementation status
 
+## Maven Central rate limiting · 27 December 2026
+
+An independent AMD64 Docker build with an empty Maven repository resolved Spring Boot 3.5.7 and completed verify on Java 21. A repeat build reused both Maven layers. The Docker test run passed 33 tests with one opt-in skip. Local Maven verify with LIVE_SMOKE enabled passed all 34 tests. The frontend production build passed. Simulated 429s exercised the bounded 15/45/90 second retry schedule and mirror selection. Google mirror validation passed independently, and its parent POM SHA-256 matched Central and the cached copy. The actual cold build did not encounter a 429.
+
+The rebuilt prod image started in 6.256 seconds at a 512 MiB limit. Health returned UP, private access returned 401, and Flyway applied V1–V4 on an isolated TLS PostGIS instance. Neon was not used for this build test. A Render redeploy is still required to verify the hosted build.
+
+## Neon read-only verification · 27 December 2026
+
+Revision 9ae479d connected to Neon using a verified TLS JDBC connection. The direct JDBC probe confirmed read-only mode, PostGIS availability and schema usage and creation privileges. The standalone production image passed health (200 UP) and private access (401 without sign-in) on port 10000 at a 512 MiB limit with Flyway disabled and read-only connections for the probe. No application relations or Flyway history were present before or after testing. The first normal production startup must run migrations. The hosted Render runtime remains unverified.
+
 ## Production preflight follow-up
 
 The production initializer now validates settings before Flyway can obtain a connection. The launcher explicitly diagnoses DB_USERNAME without DB_USER. The isolated production image passed health on port 10000 and rejected anonymous access to private journeys (401). PostgreSQL TLS 1.3 and migrations V1–V4 were verified against a disposable local PostGIS database under a 512 MiB container limit. Maven verify ran 34 tests, with 33 passing and one optional live test skipped. Both negative configuration probes exited 1. The reported silent Render exit 128 remains unconfirmed.

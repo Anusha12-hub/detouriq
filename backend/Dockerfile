@@ -1,8 +1,11 @@
 FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /src
-COPY pom.xml .
+COPY pom.xml build-maven.sh google-central.xml ./
+# Keep resolved artifacts in an ordinary builder layer so source-only edits
+# can reuse them even on builders which discard mutable cache mounts.
+RUN bash build-maven.sh test-compile
 COPY src src
-RUN --mount=type=cache,target=/root/.m2/repository mvn -B -ntp package
+RUN bash build-maven.sh verify
 FROM eclipse-temurin:21-jre
 RUN groupadd --gid 10001 detouriq && useradd --uid 10001 --gid 10001 --create-home --shell /usr/sbin/nologin detouriq
 WORKDIR /opt/detouriq
