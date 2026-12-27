@@ -1,0 +1,1 @@
+Keep routing adapters separate from the deterministic Java optimizer. Keep all private writes scoped to the authenticated user. Use typed React components, validate inputs on the server and distinguish simulations from network results. Run Maven tests and npm run build before release. Update IMPLEMENTATION_STATUS.md with evidence and gaps.

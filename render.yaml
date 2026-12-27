@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: detouriq
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: free
+    autoDeployTrigger: "off"
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: DB_URL
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: FRONTEND_URL
+        sync: false
+      - key: PROVIDER_AGENT
+        sync: false
+      - key: ENABLE_DEMO
+        value: "false"

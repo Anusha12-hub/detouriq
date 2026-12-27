@@ -1,0 +1,73 @@
+# Implementation status
+
+## Deployment preparation · 27 December 2026
+
+All 20 Playwright tests passed on the rebuilt local stack with live smoke tests and the disposable moderator fixture enabled. A first run exposed a stale journey revision between replan and skip. Controls now wait for the refreshed record. Tests covered registration, login, location resolution, live Chennai–Pondicherry and London–Oxford drives with eight candidates each, weather, constrained planning, simulated Tirupati lifecycle, rule-based companion, expenses, community moderation, private ownership, PDF and link creation and revocation. Layout checks covered 360, 390, 768, 1024, 1280, 1440 and 1920 pixels.
+
+See [deployment guide](DEPLOYMENT_GUIDE.md) for current settings. The production profile requires the verified PostgreSQL JDBC format, credentials, operator identification and an HTTPS frontend origin. Secure session cookies and a Vercel same-origin API rewrite preserve authentication. Simulation defaults off in the production client and server. Local Compose retains the demo.
+
+Local checks passed for Maven verify with LIVE_SMOKE enabled (33 tests including the live Java route and production policy checks), three Vitest tests, TypeScript and Vite, the production SPA smoke test and both Compose image builds. The production smoke test uses a stub account response. The Docker API reported UP. PostgreSQL reported migrations V1–V4 successful, PostGIS 3.5.2 and places_geo present. The production bundle and Git index were checked for local secret values and common token patterns. There was no earlier Git history.
+
+Release limits include single-process sessions and throttling, third-party capacity, and missing group editing, generative AI and image storage. No hosted GitHub Actions run, Render deployment, Neon TLS handshake or Vercel cookie round-trip has been verified. The YAML files parsed locally. Older notes below describe prior builds.
+
+Docker Desktop verified 27 December 2026. Use http://localhost:5173 for Compose. The [earlier audit](VERIFICATION_REPORT.md) describes the separate Windows profile on 5174. Production acceptance remains open.
+
+## UI refinement · 27 December 2026
+
+[UI report, screenshots and sample itinerary](UI_REFINEMENT_REPORT.md). Compose rebuilt and verified on port 5173 with additive V4 for favourites and revocable public summaries. Planner and passport now show timezone-aware metrics and downloadable PDFs. The rule-based companion supports additional bounded live discovery. Final checks passed in two Playwright groups (13 + 7), three frontend unit tests and 30 Maven tests with one optional skip. Seven viewport widths checked. Device sharing, external access to local links and detailed place metadata remain limited. The latest report supersedes older export and sharing notes.
+
+## Location audit · 27 December 2026
+
+[Final audit and evidence](FINAL_AUDIT_REPORT.md) supersedes the initial startup snapshot below. The app on http://localhost:5173 now defaults to live search. Use the explicit demo control for the fixed South India simulation. Name lookup returns up to eight geographic matches. A map, decimal coordinates and optional foreground GPS can supply either endpoint. The adapter includes a 1 km road snap guard, bounded segmented POI search and indexed approved community place lookup.
+
+The final live-enabled Maven run passed 31 tests. Three Vitest/RTL tests passed. Chrome passed 17 checks including two full live travel workflows and all six viewport widths, plus an additional stop reordering test. Paris–Lyon passed the long-drive API smoke test. Original trip count was checked after Docker restart.
+
+## Initial Docker Desktop verification · 27 December 2026
+
+- Compose v5.8.1 validated quietly. The ignored root .env supplies DB_PASSWORD to both services. No JWT or frontend secret required. Preserve this file alongside the database volume.
+- Docker Engine 29.10.2 ran `docker compose up --build -d`. All three services started. PostgreSQL was healthy, PostGIS reported 3.5 and Flyway history confirmed V1, V2 and V3 succeeded.
+- The internal Spring health endpoint returned UP. nginx served / and /plan as HTML and /api/v1/me and /api/v1/places as JSON, all HTTP 200.
+- Host and container frontend builds passed. Both Maven runs passed seven tests and skipped the opt-in live provider test. Chrome passed the Docker simulation test for the map, manual edits, limits, rule assistant and JSON export. The entire previous suite and live providers were not rerun under Docker.
+
+| Capability | Status | Evidence or next action |
+|---|---|---|
+| React/TypeScript production build | Verified | npm run build with Vite 7.3.8 |
+| Java executable | Verified | Maven verify passed all 31 tests with LIVE_SMOKE enabled. |
+| HTTP API | Verified | PostgreSQL-backed Spring Boot on 8098. Health UP, Swagger and schema 200. |
+| H2 and Flyway | Verified | Fresh file database migrated V1 and V3 |
+| PostgreSQL | Verified | Native PostgreSQL 16.16, Flyway V1 and V3, Playwright with real persistence. |
+| PostGIS | Verified in Compose | Spring applied V2 on PostgreSQL with PostGIS 3.5. Standalone Windows PostgreSQL still uses common migrations only. |
+| Live driving | Verified | Geocoding, route geometry, eight POIs, matrix, route comparison, weather and map tiles. See audit report for figures. |
+| Simulation and optimization | Verified | Ordered search, matrix costs, score behavior, insufficient budget/time, invalid backtracking and direct route |
+| Registration, login, logout and ownership | Verified | Chrome registration, API login/logout, denial of another user's trip and expenses, ordinary user moderation rejection |
+| Responsive layout | Verified sample | Seven page states checked at 360, 390, 768, 1024, 1440 and 1920 px. Full demo tested at 390 and 1440 px. |
+| Basic passport and INR expenses | Verified | Recorded visits/completions, create and retrieve expense. Simulated trips included in totals |
+| Planner interaction | Partial | Map popup, recenter, manual add/remove, locking, reordering, comparison, rule assistant, JSON download and expense CSV passed. Printing and all filter combinations remain unverified. |
+| Community moderation | Verified | Temporary local moderator approved and rejected a test submission. Traveller denial and missing coordinate validation passed. |
+| Weather | Partial | Browser received a live Open-Meteo forecast. No weather-aware optimization. |
+| Rule-based companion | Verified | Food within 60 min response. No generative model. |
+| Production shell cache and network warning | Implemented, unverified | No private response caching. Installability, offline trip storage and note sync pending |
+| CI, Vercel, Render | Prepared, unverified | No public deployment, provider tier checks or managed accounts. Replace invalid Vercel target before use |
+| Refresh JWT, recovery, account deletion, profile, roles dashboard | Not implemented | BCrypt and servlet sessions in use. Current roles managed by operator |
+| Reverse trips, transport modes beyond driving, opening window enforcement, adjustable weights, larger-set heuristic | Not implemented | Fixed small-set exact planner only |
+| Adaptive weather, golden-hour scheduling, continuous GPS tracking, fuel and EV range planning | Not implemented | Basic facility categories in live query only |
+| Community uploads, duplicate detection, reports, ratings, bookmarks, place media | Not implemented | Approved community locations now participate in PostGIS corridor search |
+| Expense sharing | Partial | Tested equal/custom travel-party calculator on actual totals. No persisted shares, contributions or settlements. |
+| Group workspace, invitations, voting, WebSockets | Not implemented | Single-owner journeys only. |
+| Notifications, public links, travel journal, achievements, detailed analytics and administration | Not implemented | Basic private history only |
+| Spring AI, RAG, Redis, pgvector, JPA, Testcontainers | Not implemented | JDBC and small in-process cache in use |
+
+## Known issues
+
+- Time, distance and budget limits refer to the current route computation. Replans restart the clock from now and use the last visited stop. They do not reconstruct mileage already driven, enforce cumulative detour minutes or track actual GPS. V3 stores initial budgets on new trips. Legacy snapshots without this value use their current budget.
+- Live candidate geometry is approximate until routed. The bounded 61-vertex sampling per section, POI limit and eight-stop shortlist can omit important stops. Accessibility relies on OSM tags. Opening hours, actual fees and road conditions require independent checks. Synthetic lines are schematic.
+- Provider access is serialized and has a cooldown with bounded backoff for selected failures. Overpass and matrix outages can reduce results to a direct drive with notices. Cache age is bounded for reuse but the UI shows calculation time. No public load testing.
+- Sessions, latest preview and throttles live in one JVM. Multiple tabs can invalidate the preview. Review docs/SECURITY.md before exposing it. Avoid entering personal data.
+- Browser tests use Chrome at six viewport sizes, not physical mobile devices. Mobile planning uses a stacked layout. Landing page includes an illustrative feature, how-to and FAQ. Editorial collections, trends and other advanced requested sections remain open.
+
+## Continuation
+
+1. Follow README to run Compose on port 5173. Ports 5174 and 8098 belong to the alternative standalone profile.
+2. Verify CI and managed deployment templates. Use a separate database for automated tests.
+3. Prioritize authorization hardening, session revocation and account lifecycle. Split iq.Api by domain. Expand existing mocked provider and repeated replan tests. Preserve the simulation as a regression baseline.
+4. Work through the remaining rows above, testing each positive and negative flow. See docs/TESTING.md and docs/DEPLOYMENT.md. Keep deployments private until approved.

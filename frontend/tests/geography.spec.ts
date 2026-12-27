@@ -1,0 +1,116 @@
+import {test,expect,Page} from '@playwright/test'
+import {randomUUID} from 'node:crypto'
+test.use({channel:process.env.CI?undefined:'chrome',baseURL:process.env.BASE_URL||'http://127.0.0.1:5173'})
+const place=(name:string,country:string,lat:number,lon:number)=>({name,country,lat,lon,type:'city',city:name,state:''})
+test('live by default, explicit search, ambiguity, cancellation and no silent demo',async({page})=>{
+ let calls=0
+ await page.route('**/locations/search',async route=>{
+  calls++
+  const q=route.request().postDataJSON().query
+  if(q==='slow')await new Promise(r=>setTimeout(r,600))
+  await route.fulfill({json:q==='none'?[]:[place('Hyderabad','India',17.38,78.48),place('Hyderabad','Pakistan',25.4,68.35)]})
+ })
+ await page.route('**/routes/discover',async route=>{
+  expect(route.request().postDataJSON()).toMatchObject({demo:false,fromCoords:'25.4000000,68.3500000'})
+  await route.fulfill({status:503,json:{detail:'Routing unavailable'}})
+ })
+ await page.goto('/')
+ await page.getByLabel('Starting location').fill('Hyderabad')
+ await page.getByLabel('Destination').fill('none')
+ expect(calls).toBe(0)
+ await page.getByText('Explore my route').click()
+ await page.locator('.match').filter({hasText:'Pakistan'}).press('Enter')
+ await expect(page.getByText(/No matches/)).toBeVisible()
+ const query=page.getByLabel('Location query')
+ await query.fill('slow');await query.press('Enter')
+ await page.getByRole('button',{name:'Cancel'}).click()
+ await query.fill('Hyderabad');await query.press('Enter')
+ await page.locator('.match').filter({hasText:'India'}).click()
+ await expect(page.getByText(/Routing unavailable/)).toBeVisible()
+ await expect(page.getByLabel('Data source')).toHaveValue('live')
+ await expect(page.getByText('Switch to simulation')).toBeVisible()
+})
+test('manual map and permission-based GPS',async({page,context})=>{
+ await context.grantPermissions(['geolocation'])
+ await context.setGeolocation({latitude:51.2,longitude:-1.25})
+ await page.route('https://tile.openstreetmap.org/**',r=>r.abort())
+ await page.goto('/plan')
+ await page.getByLabel('Map for Starting location').click()
+ await page.getByText('Use my location').click()
+ await page.getByRole('button',{name:/Use 51.200000/}).click()
+ await expect(page.getByLabel('Starting location',{exact:true})).toHaveValue('51.200000, -1.250000')
+ await page.getByLabel('Map for Destination').click()
+ await page.locator('.pinMap').click()
+ await page.getByRole('button',{name:/Use -?\d/}).click()
+ await expect(page.getByLabel('Destination',{exact:true})).not.toBeEmpty()
+})
+async function register(page:Page){
+ await page.goto('/register')
+ await page.getByLabel('Email').fill(randomUUID()+'@example.org')
+ await page.getByLabel('Password').fill(randomUUID())
+ await page.getByRole('button',{name:'Register'}).click()
+ await expect(page.getByText('Your travel history')).toBeVisible({timeout:15000})
+ await page.locator('.brand').click()
+}
+for(const [start,end] of [['Chennai','Pondicherry'],['London','Oxford']]){
+ test('live lifecycle '+start,async({page})=>{
+ test.skip(!process.env.LIVE_SMOKE)
+ test.setTimeout(210000)
+ const errors:string[]=[]
+ page.on('pageerror',e=>errors.push(e.message))
+ await register(page)
+ const before=Date.now()
+ const nav=await page.evaluate(()=>performance.getEntriesByType('navigation')[0].duration)
+ console.log('navigation ms',Math.round(nav))
+ await page.getByLabel('Starting location').fill(start+(start==='Chennai'?', India':', UK'))
+ await page.getByLabel('Destination').fill(end+(start==='Chennai'?', India':', UK'))
+ const result=page.waitForResponse(r=>r.url().endsWith('/routes/discover'),{timeout:150000})
+ await page.getByText('Explore my route').click()
+ for(const city of [start,end]){
+  await page.locator('.match').filter({hasText:city==='Pondicherry'?/Puducherry|Pondicherry/i:new RegExp(city,'i')}).first().click({timeout:30000})
+ }
+ const geocoded=Date.now()
+ const response=await result
+ const d=await response.json()
+ const ready=Date.now()
+ console.log('server timings',d.elapsedMs)
+ if(!response.ok())throw Error(d.detail||String(response.status()))
+ console.log('LIVE',start,d.request.fromCoords,d.request.toCoords,d.notices,'candidates',d.candidates.length,'options',d.options.map((o:any)=>[o.title,o.road.total.km,o.duration,o.extra,o.cost,o.stops.length]),'selection ms',geocoded-before,'routing ms',Date.now()-geocoded)
+ await expect(page.locator('.leaflet-interactive').first()).toBeVisible()
+ console.log('map DOM ms',Date.now()-ready)
+ const [lat,lon]=d.request.fromCoords.split(',').map(Number)
+ for(const o of d.options){
+  expect(Math.abs(o.road.geometry[0][0]-lon)).toBeLessThan(.02)
+  expect(Math.abs(o.road.geometry[0][1]-lat)).toBeLessThan(.02)
+  expect(o.extra).toBeLessThanOrEqual(120)
+  expect(o.cost).toBeLessThanOrEqual(1000)
+ }
+ await expect.poll(()=>page.locator('.leaflet-tile-loaded').count(),{timeout:15000}).toBeGreaterThan(0)
+ await page.waitForFunction(()=>Array.from(document.querySelectorAll<HTMLImageElement>('.leaflet-tile')).every(tile=>tile.complete),null,{timeout:15000})
+ await page.screenshot({path:'../docs/live-'+start+'.png',fullPage:true})
+ expect(d.request.demo).toBe(false)
+ expect(d.options[0].road.geometry.length).toBeGreaterThan(3)
+ expect(d.options[1].stops.length).toBeGreaterThan(0)
+ await page.getByRole('button',{name:/^Direct/}).click()
+ await page.getByText('Add to journey').first().click()
+ await page.getByText('Remove').first().click({timeout:40000})
+ await expect(page.getByText('Remove')).toHaveCount(0)
+ await expect(page.getByText(/Make the journey yours/)).toBeVisible()
+ await page.getByRole('button',{name:'Discover route'}).click()
+ await expect(page.getByText('Remove').first()).toBeVisible({timeout:40000})
+ await page.getByRole('button',{name:'Save journey'}).click({timeout:40000})
+ await page.getByText('Start journey').waitFor()
+ await page.reload()
+ await page.getByText('Start journey').click()
+ await page.getByLabel('Delay (min)').fill('15')
+ await page.getByText('Replan',{exact:true}).click()
+ await expect(page.getByLabel('Delay (min)')).toHaveValue('0',{timeout:60000})
+ for(let i=0;i<3&&await page.getByText('Mark visited').isVisible();i++){
+  await page.getByText('Mark visited').click()
+  await expect(page.getByText(/^Visited/)).toHaveCount(i+1)
+ }
+ await page.getByText('Complete journey').click()
+ await expect(page.getByText(/1 journeys complete/)).toBeVisible()
+ expect(errors).toEqual([])
+ })
+}

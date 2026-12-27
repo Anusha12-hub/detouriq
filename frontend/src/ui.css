@@ -1,0 +1,59 @@
+:root{--unit:8px;--radius:12px;--control:48px;--shade:0 4px 16px #163d3208;--danger:#a12f23;--muted:color-mix(in srgb,var(--ink) 7%,var(--paper));--caption:14px}
+.dark{--danger:#ffa798}
+.card{padding:clamp(16px,2vw,24px);box-shadow:var(--shade)}
+.stack{gap:calc(2 * var(--unit))}
+.row{gap:var(--unit)}
+.row:has(>label){align-items:end}
+.row>label{flex:1 1 160px;min-width:0}
+.stack>article.card a.btn,.stack>article.card a.action{margin:0;display:inline-flex}
+button,.btn,.action{min-height:44px;max-width:100%;gap:8px;padding:10px 16px;line-height:1.35;text-wrap:balance}
+button:not(.chip,.demoLink,.icon),.btn,.action{border-radius:var(--radius);min-height:var(--control)}
+.action,button.icon{display:inline-flex;justify-content:center;align-items:center;font-size:var(--caption)}
+button.icon{width:44px;flex-shrink:0}
+button.menu{display:none}
+@media(max-width:850px){button.menu{display:inline-flex}}
+button svg,.action svg{width:20px;height:20px;flex:none}
+.card :is(input:not([type=checkbox]),select){height:var(--control);margin-top:4px}
+.card input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;vertical-align:middle}
+.card :is(.action.outline,.action.icon,.action.danger,.action.secondary),.dark .card button.action:is(.outline,.icon,.danger,.secondary){border:1px solid var(--border);background:var(--paper);color:var(--ink)}
+.card .action.icon{width:44px;padding:0;min-height:44px;border-radius:50%}
+.card .action.secondary,.dark .card button.action.secondary{background:var(--muted)}
+.card .action.danger,.dark .card button.action.danger{color:var(--danger)}
+.action:hover:not(:disabled){filter:brightness(.92)}
+button:disabled{cursor:not-allowed;opacity:.65}
+button[aria-busy=true]{cursor:progress}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.card details{padding:0}
+.card summary{padding:12px 0}
+.card summary+*{margin-bottom:8px}
+.summary{container-type:inline-size}
+.stats,.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@container(min-width:620px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.stats>div,.inset,.facts{background:var(--muted);border-radius:var(--radius);padding:16px}
+.stats>div{display:flex;flex-direction:column;gap:8px;line-height:1.3}
+.stats svg,.chat summary svg,.place p b{color:var(--accent)}
+.stats b{font-size:clamp(18px,3cqw,24px);letter-spacing:-.03em}
+.stats>div:nth-child(3) b{font-size:16px}
+.stats small{margin-top:auto}
+.actions>*{flex:1 1 auto}
+.actions>.inset{flex-basis:100%;min-width:0}
+#route-results{container-type:inline-size}
+.places{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,312px),1fr));gap:16px}
+.place{gap:12px}
+.place>.row{justify-content:space-between}
+.place h3{font-size:24px}
+.facts{margin-top:auto;font-size:var(--caption);padding:12px}
+.chat summary{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:18px}
+.chat summary small{margin-left:auto;font-weight:500}
+.chat[open] summary{margin-bottom:16px}
+.chat form{display:grid;grid-template-columns:1fr var(--control);gap:8px;align-items:end}
+.chat form>*{height:var(--control);margin:0;border-radius:var(--radius)}
+.chat textarea{border:1px solid var(--border);background:var(--paper);padding:10px 12px;resize:none;line-height:26px;min-height:48px;max-height:144px;field-sizing:content;height:auto}
+.chat [role=log]{max-height:360px;overflow:auto}
+.chat [role=log]:empty{display:none}
+.chat p{width:fit-content;max-width:90%;white-space:pre-wrap;padding:12px 16px;background:var(--muted);border-radius:16px 16px 16px 0;margin-bottom:8px}
+.chat p:first-child{background:#174536;color:white;margin-left:auto;border-radius:16px 16px 0 16px}
+.chat .outline{align-self:flex-start}
+main,.row>*{overflow-wrap:anywhere;min-width:0}
+@container(max-width:460px){.actions>*{flex-basis:100%}.stats>div{padding:12px}.chat summary small{margin-left:32px}.chat .chip{text-align:left}}
+@media(max-width:600px){.planner h2{font-size:30px}.card label input,.card label select{font-size:16px}.planner{grid-template-columns:minmax(0,1fr)}}

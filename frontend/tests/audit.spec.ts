@@ -1,0 +1,88 @@
+import {test,expect} from '@playwright/test'
+test.use({channel:process.env.CI?undefined:'chrome',baseURL:process.env.BASE_URL||'http://127.0.0.1:5173'})
+for(const width of [360,390,768,1024,1280,1440,1920]){
+ test('navigation and layout '+width,async({page},info)=>{
+ await page.setViewportSize({width,height:900})
+ const errors:string[]=[]
+ page.on('pageerror',e=>errors.push(e.message))
+ for(const [path,heading] of Object.entries({'/':'The best stories','/register':'Create an account','/login':'Welcome back','/gems':'Hidden gems','/trips':'Log in to view','/plan':'Your journey','/missing':'Off the map'})){
+ await page.goto(path)
+ await expect(page.getByText(heading,{exact:false}).last()).toBeVisible()
+ await page.evaluate(()=>document.fonts.ready)
+ await page.getByLabel('Toggle theme').click()
+ await expect(page.locator('html')).toHaveClass('dark')
+ expect.soft(await page.evaluate(()=>document.documentElement.scrollWidth),path).toBeLessThanOrEqual(width)
+ expect.soft(await page.evaluate(()=>Array.from(document.images).filter(img=>!img.naturalWidth).length),path).toBe(0)
+ await page.screenshot({path:info.outputPath((path.slice(1)||'home')+'.png'),fullPage:true})
+ }
+ expect(errors).toEqual([])
+ })
+}
+test('map, limits, manual edits and rule assistant',async({page})=>{
+ await page.route('https://tile.openstreetmap.org/**',r=>r.abort())
+ await page.goto('/plan')
+ await page.getByLabel('Data source').selectOption('demo')
+ await page.getByRole('button',{name:'Discover route'}).click()
+ await page.getByText('Recenter').click()
+ await page.getByRole('button',{name:'Lock',exact:true}).first().click()
+ await expect(page.getByRole('button',{name:'Unlock',exact:true})).toBeVisible()
+ await expect(page.getByText('Remove').first()).toBeDisabled()
+ await page.getByRole('button',{name:'Unlock',exact:true}).click()
+ await expect(page.getByText('Remove').first()).toBeEnabled()
+ await page.locator('.leaflet-interactive').last().click({force:true})
+ await expect(page.locator('.leaflet-popup')).toBeVisible()
+ await page.locator('.leaflet-popup-close-button').click()
+ await page.getByRole('button',{name:/^Direct/}).click()
+ await page.getByText('Add to journey').first().click()
+ await expect(page.getByText('Remove')).toHaveCount(1)
+ await page.getByText('Remove').click()
+ await expect(page.getByText('Remove')).toHaveCount(0)
+ await page.getByText(/Travel companion/).click()
+ await page.getByPlaceholder('Food within 60 min').fill('Food within 60 min')
+ await page.getByLabel('Send question').click()
+ await expect(page.getByText(/Adds .*minutes alone/)).toBeVisible()
+ await page.getByLabel('Extra budget').fill('0')
+ await page.getByRole('button',{name:'Discover route'}).click()
+ await expect(page.getByText('Make the journey yours',{exact:false})).toBeVisible()
+ await page.getByText('Advanced data export').click()
+ const download=page.waitForEvent('download')
+ await page.getByText('Export JSON').click()
+ expect((await download).suggestedFilename()).toBe('itinerary.json')
+})
+test('live road and weather',async({page})=>{
+ test.skip(!process.env.LIVE_SMOKE)
+ test.setTimeout(200000)
+ await page.goto('/plan')
+ await expect(page.getByLabel('Data source')).toHaveValue('live')
+ await page.getByLabel('Starting location',{exact:true}).fill('Chennai, India')
+ await page.getByLabel('Destination',{exact:true}).fill('Pondicherry, India')
+ const response=page.waitForResponse(r=>r.url().endsWith('/routes/discover'))
+ await page.getByRole('button',{name:'Discover route'}).click()
+ for(const label of ['Chennai','Puducherry|Pondicherry']){
+  await page.locator('.match').filter({hasText:new RegExp(label,'i')}).first().click({timeout:30000})
+ }
+ const res=await response
+ const data=await res.json()
+ if(!res.ok())throw Error(data.detail||String(res.status()))
+ console.log('live',data.candidates.length,data.options.map((o:any)=>[o.title,o.road.total.km,o.extra,o.cost,o.stops.length]))
+ expect(data.request.demo).toBe(false)
+ expect(data.candidates.length).toBeGreaterThan(0)
+ for(const o of data.options){expect(o.cost).toBeLessThanOrEqual(1000);expect(o.extra).toBeLessThanOrEqual(120)}
+ await page.getByText(/Travel companion/).click()
+ await page.getByText('Find vegetarian restaurants.').click()
+ const more=page.waitForResponse(r=>r.url().endsWith('/routes/more'))
+ await page.getByText('Search along route').click()
+ const responseMore=await more
+ expect(responseMore.ok()).toBeTruthy()
+ const extra=await responseMore.json()
+ for(const p of extra.candidates){
+ expect(data.candidates.some((old:any)=>old.place.id===p.place.id)).toBeFalsy()
+ expect(p.extra).toBeLessThanOrEqual(120)
+ expect(p.distance).toBeLessThanOrEqual(80)
+ expect(Math.ceil(p.distance*8)+p.place.allowance).toBeLessThanOrEqual(1000)
+ }
+ console.log('additional live candidates',extra.candidates.length)
+ await page.getByText('Check forecast').first().click()
+ await expect(page.getByText(/Peak rain chance/)).toBeVisible({timeout:15000})
+ await expect.poll(()=>page.locator('.leaflet-tile-loaded').count()).toBeGreaterThan(0)
+})

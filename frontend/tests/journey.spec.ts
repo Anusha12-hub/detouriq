@@ -1,0 +1,41 @@
+import {test,expect} from '@playwright/test'
+import {randomUUID} from 'node:crypto'
+test.use({channel:process.env.CI?undefined:'chrome',baseURL:process.env.BASE_URL||'http://127.0.0.1:5173'})
+for(const width of [1440,390]){
+ test('Tirupati journey at '+width,async({page})=>{
+ test.setTimeout(60000)
+ await page.setViewportSize({width,height:900})
+ page.on('pageerror',e=>console.error(e.message))
+ await page.route('https://tile.openstreetmap.org/**',r=>r.abort())
+ await page.goto('/')
+ await page.evaluate(()=>document.fonts.ready)
+ await page.screenshot({path:'../docs/home-'+width+'.png'})
+ expect(await page.evaluate(()=>document.body.scrollWidth)).toBeLessThanOrEqual(width)
+ if(width<=850)await page.getByLabel('Menu').click()
+ await page.getByText('Sign up').click()
+ await page.getByLabel('Email').fill(randomUUID()+'@example.org')
+ await page.getByLabel('Password').fill(randomUUID())
+ await page.getByRole('button',{name:'Register'}).click()
+ await expect(page.getByText('Your travel history')).toBeVisible({timeout:12000})
+ await page.locator('.brand').click()
+ await page.evaluate(()=>document.fonts.ready)
+ await page.getByRole('button',{name:/Try Tirupati/}).click()
+ await expect(page.getByText('Along the way',{exact:true})).toBeVisible({timeout:12000})
+ await page.getByLabel('Extra minutes').fill('120')
+ await page.getByLabel('Extra budget').fill('1000')
+ await page.getByRole('button',{name:'Discover route'}).click()
+ await expect(page.getByText('Save journey')).toBeVisible()
+ await page.getByText('Save journey').click()
+ await page.getByText('Start journey').click()
+ await page.getByText('Mark visited').click()
+ await page.getByLabel('Delay (min)').fill('30')
+ await page.getByText('Replan',{exact:true}).click()
+ await expect(page.getByLabel('Delay (min)')).toHaveValue('0')
+ for(let i=0;i<3&&await page.getByText('Skip stop').isVisible();i++){
+ await page.getByText('Skip stop').click()
+ await expect(page.getByText(/^Skipped/)).toHaveCount(i+1)
+ }
+ await page.getByText('Complete journey').click()
+ await expect(page.getByText(/1 journeys complete/)).toBeVisible()
+ })
+}

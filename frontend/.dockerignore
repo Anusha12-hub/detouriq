@@ -1,0 +1,11 @@
+node_modules
+dist
+test-results
+test-results-ui
+refine-results
+playwright-report
+.vercel
+*.log
+.npmrc
+.env
+.env.*

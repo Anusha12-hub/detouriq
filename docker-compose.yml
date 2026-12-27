@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgis/postgis:16-3.5
+    environment:
+      POSTGRES_DB: detour
+      POSTGRES_USER: detour
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    volumes:
+      - data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U detour -d detour"]
+      interval: 5s
+      retries: 15
+  api:
+    build: ./backend
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/detour
+      DB_USER: detour
+      DB_PASSWORD: ${DB_PASSWORD}
+      GEOCODER: ${GEOCODER:-https://nominatim.openstreetmap.org}
+      OSRM: ${OSRM:-https://router.project-osrm.org}
+      OVERPASS: ${OVERPASS:-https://overpass-api.de/api/interpreter}
+      PROVIDER_AGENT: ${PROVIDER_AGENT:-DetourIQ/1.0 (interactive journey planner)}
+      CORRIDOR_METERS: ${CORRIDOR_METERS:-4000}
+    depends_on:
+      db:
+        condition: service_healthy
+  web:
+    build:
+      context: ./frontend
+      args:
+        VITE_ENABLE_DEMO: "true"
+    ports: ["127.0.0.1:5173:80"]
+    depends_on: [api]
+volumes:
+  data:

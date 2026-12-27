@@ -1,0 +1,7 @@
+# Security checklist
+
+Private resources use session identity and owner-scoped SQL. Passwords use BCrypt. Writes require X-Detour and same-origin browser access. Do not enable permissive CORS. In production select SPRING_PROFILES_ACTIVE=prod to enforce Secure cookies, set FRONTEND_URL to one trusted HTTPS origin, terminate TLS, enforce host checks and add a restrictive CSP. Restrict direct database access and Swagger externally. Configure provider hosts only through trusted operator variables.
+
+This is development software. Session identity and role remain valid until expiration or logout. There is no centralized revocation or distributed throttling. IP limits can aggregate users behind proxies. Replace the custom request gate with deny-by-default Spring authorization before expanding endpoints. Add request body limits, audit trails, retention controls, account erasure and concurrency tests before accepting public users.
+
+Names are sent to the configured geocoder only on explicit submission. The browser keeps five recent name selections in memory. GPS requires a user action and permission. Route coordinates leave the browser for external providers on live submission. The backend keeps up to 100 response entries in process. Geocoding is reused for 24 hours and other provider responses for 15 minutes. Expired entries can remain until eviction. Do not send sensitive locations. Demo map tiles still reveal viewport information. Private trips and expenses persist in the database. JSON exports contain coordinates.
