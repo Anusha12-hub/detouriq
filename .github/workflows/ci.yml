@@ -19,6 +19,10 @@ jobs:
       - name: Verify production containers
         run: |
           docker build -t detouriq-api:ci backend
+          status=0
+          docker run --rm --network none --memory=512m -e SPRING_PROFILES_ACTIVE=prod detouriq-api:ci > "$RUNNER_TEMP/launcher.log" 2>&1 || status=$?
+          test "$status" -eq 1
+          grep -F 'DetourIQ launcher: Missing required variable DB_URL' "$RUNNER_TEMP/launcher.log"
           docker build -t detouriq-web:ci frontend
       - run: cd frontend && npm ci && npm run test:unit && npm run build && npx playwright install --with-deps chromium
       - run: cd frontend && node verify-production.mjs

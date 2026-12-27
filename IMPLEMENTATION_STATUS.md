@@ -1,5 +1,9 @@
 # Implementation status
 
+## Render startup investigation · 27 December 2026
+
+Both the original and revised standalone AMD64 images returned HTTP 200 on port 10000 at a 512 MiB limit with the prod profile and an isolated TLS PostGIS database. Java and container startup markers now distinguish the two stages. A missing DB_URL produced a named error and exit 1. Maven verify passed with 32 tests and one optional skip. Frontend build passed. Render exit 128 was not reproduced. See [evidence and next checks](RENDER_STARTUP.md).
+
 ## Landing page · 27 December 2026
 
 The search form now stays in the hero's normal flow with a centered 1100 px maximum width. Chrome checked the rebuilt Compose frontend at 360, 390, 768, 1024, 1280, 1440 and 1920 px. All fields and the submit button measured 48 px high. Bottom clearance ranged from 28 to 64 px. Five Playwright checks passed including demo journeys, location lookup and map selection. Two opt-in live journeys were skipped. Vite production build and three unit tests passed. Maven passed 32 tests with one live test skipped. [Desktop](docs/home-1440.png) · [Full mobile page](docs/hero-390.png)

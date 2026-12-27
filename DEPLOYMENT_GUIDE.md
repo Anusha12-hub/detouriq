@@ -36,6 +36,8 @@ Use only the host from the Neon connection dialog. Supply separate credentials a
 
 ## 3. Render
 
+Leave **Docker Command** and **Pre-Deploy Command** empty. The [Docker runtime](https://render.com/docs/docker) uses the image CMD. The launcher checks basic prerequisites and execs Java as PID 1. Flyway runs during Spring startup. For a silent exit, use the [startup investigation](RENDER_STARTUP.md).
+
 Choose the final Vercel production domain in advance. Use the exact assigned domain once known and update FRONTEND_URL if it changes. Import render.yaml as a Blueprint or configure one Docker web service manually. Choose branch main, root directory backend, Dockerfile ./Dockerfile and context . relative to that root. No custom start or build command is needed. The Java 21 non-root image starts the packaged jar. Render terminates HTTPS. The service listens on 0.0.0.0 and the supplied PORT. Health check path is /actuator/health. The blueprint requests a free instance and disables automatic deploys. Confirm availability before continuing.
 
 | Render variable | Value |
