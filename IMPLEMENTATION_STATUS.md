@@ -1,5 +1,9 @@
 # Implementation status
 
+## Production preflight follow-up
+
+The production initializer now validates settings before Flyway can obtain a connection. The launcher explicitly diagnoses DB_USERNAME without DB_USER. The isolated production image passed health on port 10000 and rejected anonymous access to private journeys (401). PostgreSQL TLS 1.3 and migrations V1–V4 were verified against a disposable local PostGIS database under a 512 MiB container limit. Maven verify ran 34 tests, with 33 passing and one optional live test skipped. Both negative configuration probes exited 1. The reported silent Render exit 128 remains unconfirmed.
+
 ## Render startup investigation · 27 December 2026
 
 Both the original and revised standalone AMD64 images returned HTTP 200 on port 10000 at a 512 MiB limit with the prod profile and an isolated TLS PostGIS database. Java and container startup markers now distinguish the two stages. A missing DB_URL produced a named error and exit 1. Maven verify passed with 32 tests and one optional skip. Frontend build passed. Render exit 128 was not reproduced. See [evidence and next checks](RENDER_STARTUP.md).

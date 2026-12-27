@@ -21,7 +21,10 @@ public class Application {
     public static void main(String[] args){
         System.err.printf("DetourIQ JVM started: Java %s, %s, max heap %d MiB%n",
             Runtime.version(),System.getProperty("os.arch"),Runtime.getRuntime().maxMemory()/(1024*1024));
-        SpringApplication.run(Application.class,args);
+        var app=new SpringApplication(Application.class);
+        // Check configuration before any bean, including Flyway, can open a connection.
+        app.addInitializers(context -> ProductionSettings.validate(context.getEnvironment()));
+        app.run(args);
     }
     @Bean BCryptPasswordEncoder encoder(){return new BCryptPasswordEncoder(12);}
     @Bean SecurityFilterChain security(HttpSecurity http,@Value("${FRONTEND_URL:}") String frontend,

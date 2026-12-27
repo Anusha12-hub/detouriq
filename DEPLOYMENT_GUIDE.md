@@ -55,6 +55,8 @@ Choose the final Vercel production domain in advance. Use the exact assigned dom
 | OVERPASS | Optional interpreter URL, default https://overpass-api.de/api/interpreter |
 | CORRIDOR_METERS | Optional 4000, bounded to 100–10000 |
 
+Use DB_USER exactly. DB_USERNAME is not mapped. Render reads service environment variables, not the ignored local backend/.env.neon file. Replace HOST and DATABASE with the direct Neon hostname and actual database name, include :5432 even for the default port and use ?sslmode=verify-full as the only query parameter. Keep the password in DB_PASSWORD. The production initializer checks these formats before Flyway connects.
+
 The production profile enforces Secure and HttpOnly session cookies with SameSite Strict. HTTPS_ONLY applies to the default local profile. There is no JWT signing key, AI key, WebSocket endpoint or object storage integration. Authentication and current previews are in process. Use one instance until a shared session store and distributed request limits are configured. Restarting or sleeping loses sign-in and previews. Saved records persist in Neon. Only the exact configured HTTPS origin is permitted by credentialed CORS. Local proxy limits can aggregate clients behind a gateway.
 
 [Render Blueprint fields](https://render.com/docs/blueprint-spec) · [Free service limitations](https://render.com/docs/free)
