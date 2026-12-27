@@ -20,7 +20,7 @@ try{
  assert.equal(await page.locator('option[value="demo"]').count(),0)
  await page.goto(origin)
  await page.getByText('Explore my route').waitFor()
- assert.equal(await page.getByText(/Try Tirupati/).count(),0)
+ assert.equal(await page.getByText(/Try a demo journey/).count(),0)
  console.log('Production SPA refresh, rewrite configuration and live-only controls passed')
 }finally{
  await browser?.close()

@@ -10,13 +10,13 @@ The React 19 and TypeScript client calls /api/v1 through a same-origin proxy. Th
 
 ![Desktop screenshot](docs/home-1440.png)
 
-[Mobile screenshot](docs/home-390.png) · [Demo walkthrough](docs/DEMO_GUIDE.md) · [API reference](docs/API.md)
+[Mobile screenshot](docs/hero-390.png) · [Demo walkthrough](docs/DEMO_GUIDE.md) · [API reference](docs/API.md)
 
 ## Search any supported location
 
 Open [DetourIQ in Docker](http://localhost:5173). Live driving is the default. Type two places and choose **Explore my route**. Confirm the correct match for each end, checking the country and place type. For example, Puducherry city and the union territory have different centres. The planner also accepts decimal latitude, longitude, map pins and optional device location via **Map or GPS**. No location permission is needed to type a search.
 
-Local Compose supports an opt-in demo. Production disables it by default. Choose **Try Tirupati → Bengaluru demo** on the home page or choose Simulation in the planner. Typing those same cities in live mode still queries real providers. If a search fails, refine the name, retry or explicitly choose the demo.
+Local Compose supports an opt-in demo. Production disables it by default. Choose **Try a demo journey** on the home page or choose Simulation in the planner. Typing those same cities in live mode still queries real providers. If a search fails, refine the name, retry or explicitly choose the demo.
 
 Public geocoding runs on submission only. A 1 km road snapping limit prevents distant substitutions. For large regions, select a specific building or road instead of an administrative centre. Set GEOCODER, OSRM, OVERPASS, PROVIDER_AGENT and CORRIDOR_METERS in .env to customize the Compose providers. The width is in metres from the route, default 4000, clamped to 100–10000. Use dedicated services for production volume.
 

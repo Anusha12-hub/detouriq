@@ -19,7 +19,7 @@ for(const width of [1440,390]){
  await expect(page.getByText('Your travel history')).toBeVisible({timeout:12000})
  await page.locator('.brand').click()
  await page.evaluate(()=>document.fonts.ready)
- await page.getByRole('button',{name:/Try Tirupati/}).click()
+ await page.getByRole('button',{name:/Try a demo journey/}).click()
  await expect(page.getByText('Along the way',{exact:true})).toBeVisible({timeout:12000})
  await page.getByLabel('Extra minutes').fill('120')
  await page.getByLabel('Extra budget').fill('1000')

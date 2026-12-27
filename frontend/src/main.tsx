@@ -56,8 +56,8 @@ function Home(){
  <section className="hero">
  <div className="copy"><div className="kicker"><span/> Make every mile meaningful</div>
  <h1>The best stories<br/>happen <em>along the way.</em></h1>
- <p>Discover hidden gems, unforgettable experiences and smarter routes between where you are and where you're going.</p></div>
- <svg className="trail" viewBox="0 0 400 400" aria-hidden><path d="M24 365C-15 287 236 319 219 248S73 236 91 170 335 173 318 51" stroke="white" strokeWidth="2" fill="none" strokeDasharray="6 7"/><circle cx="24" cy="365" r="7" stroke="white" strokeWidth="3" fill="#e78449"/><circle cx="91" cy="170" r="6" fill="white"/><image href="/mark.svg" x="294" y="9" width="48" height="48"/></svg>
+ <p>Discover hidden gems, unforgettable experiences and smarter routes between where you are and where you're going.</p>
+ <svg className="trail" viewBox="0 0 400 400" aria-hidden><path d="M24 365C-15 287 236 319 219 248S73 236 91 170 335 173 318 51" stroke="white" strokeWidth="2" fill="none" strokeDasharray="6 7"/><circle cx="24" cy="365" r="7" stroke="white" strokeWidth="3" fill="#e78449"/><circle cx="91" cy="170" r="6" fill="white"/><image href="/mark.svg" x="294" y="9" width="48" height="48"/></svg></div>
  <form className="search" onSubmit={e=>{
  e.preventDefault();const f=new FormData(e.currentTarget)
  const from=String(f.get('from')).trim(),to=String(f.get('to')).trim()
@@ -69,7 +69,7 @@ function Home(){
  <label><span><CalendarDays/> Departure</span><input type="date" name="date" required defaultValue={local(defaults.departure).slice(0,10)}/></label>
  <label><span><Clock3/> Extra time</span><select name="extra" defaultValue="120">{[30,60,90,120,180,240].map(m=><option key={m} value={m}>{m%60?m+' minutes':m/60+' hr'}</option>)}</select></label>
  <button>Explore my route <ArrowRight/></button>
- <small><Car size={16}/> Live driving routes · <Link to="/plan">Pick on map</Link>{allowDemo&&<button type="button" className="demoLink" onClick={demo}>Try Tirupati → Bengaluru demo</button>}</small>
+ <small><Car size={16}/> Live driving routes · <Link to="/plan">Pick on map</Link>{allowDemo&&<button type="button" className="demoLink" onClick={demo}>Try a demo journey</button>}</small>
  </form></section>
  <main id="how"><div className="kicker"><Compass/> How DetourIQ works</div><h2>One drive, more to discover.</h2>
  <div className="columns">{[['Trace your route','Start with a direct drive. Choose a departure, time allowance and spending limit.'],['Find a detour','Compare places near your route by interest and the minutes each visit adds.'],['Make it yours','Reorder your stops, save the drive and adjust when a visit runs long.']].map(([title,body],i)=><article key={title}><b>0{i+1}</b><h3>{title}</h3>{body}</article>)}</div>

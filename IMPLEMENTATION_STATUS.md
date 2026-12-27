@@ -1,5 +1,9 @@
 # Implementation status
 
+## Landing page · 27 December 2026
+
+The search form now stays in the hero's normal flow with a centered 1100 px maximum width. Chrome checked the rebuilt Compose frontend at 360, 390, 768, 1024, 1280, 1440 and 1920 px. All fields and the submit button measured 48 px high. Bottom clearance ranged from 28 to 64 px. Five Playwright checks passed including demo journeys, location lookup and map selection. Two opt-in live journeys were skipped. Vite production build and three unit tests passed. Maven passed 32 tests with one live test skipped. [Desktop](docs/home-1440.png) · [Full mobile page](docs/hero-390.png)
+
 ## Deployment preparation · 27 December 2026
 
 All 20 Playwright tests passed on the rebuilt local stack with live smoke tests and the disposable moderator fixture enabled. A first run exposed a stale journey revision between replan and skip. Controls now wait for the refreshed record. Tests covered registration, login, location resolution, live Chennai–Pondicherry and London–Oxford drives with eight candidates each, weather, constrained planning, simulated Tirupati lifecycle, rule-based companion, expenses, community moderation, private ownership, PDF and link creation and revocation. Layout checks covered 360, 390, 768, 1024, 1280, 1440 and 1920 pixels.

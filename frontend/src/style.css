@@ -17,23 +17,26 @@ nav{gap:clamp(18px,2.5vw,46px);font-size:14px}
 .login{margin-left:4vw}
 nav .btn{background:white;color:#163d32;border-radius:30px;padding:11px 23px}
 .icon{padding:8px;color:white;background:none}.menu{display:none}
-.hero{position:relative;isolation:isolate;background:linear-gradient(90deg,#0c261fee,transparent 95%),linear-gradient(#0c251e66,transparent 60%,#0b291b44),url('/hills.jpg') center 52%/cover;color:white;padding:clamp(160px,14vw,218px) 7% 176px;margin-bottom:122px}
-.copy{position:relative;z-index:1}
+.hero{position:relative;isolation:isolate;background:linear-gradient(90deg,#0c261fee,transparent 95%),linear-gradient(#0c251e66,transparent 60%,#0b291b44),url('/hills.jpg') center 52%/cover;color:white;padding:clamp(144px,12vw,184px) 0 clamp(32px,4vw,64px)}
+.hero .copy,.hero .search,#how{width:min(90%,1100px);margin-inline:auto}
+.copy{position:relative}
+#how{padding-top:clamp(36px,4vw,60px)}
 .kicker{font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:800;color:var(--accent)}
 .hero .kicker,.feature .kicker{color:#ffd098}
 .kicker span{height:2px;width:44px;background:#ee975c}
-.hero h1{font-size:clamp(52px,6.35vw,110px);line-height:1.09;letter-spacing:-.048em;margin:22px 0}
+.hero h1{font-size:clamp(52px,6.35vw,84px);line-height:1.09;letter-spacing:-.048em;margin:22px 0}
 em{font-weight:500;color:#ffdaa1}
 .copy p{max-width:560px;font-size:clamp(16px,1.35vw,21px);line-height:1.7;color:#faf9f4}
-.trail{width:31%;position:absolute;right:4%;top:19%;opacity:.95}
-.search{position:absolute;bottom:-65px;width:86%;background:var(--paper);color:var(--ink);padding:30px 2.25% 18px;border-radius:22px;box-shadow:0 15px 44px #132c251c;display:grid;grid-template-columns:1fr 1fr 1.1fr .86fr auto;align-items:center;gap:22px}
-.search label{border-right:1px solid var(--border);min-width:0;padding-right:10px}
+.trail{width:26%;position:absolute;right:0;top:0;opacity:.95;pointer-events:none}
+.search{margin-top:clamp(24px,3vw,40px);background:var(--paper);color:var(--ink);padding:20px 24px 8px;border-radius:20px;box-shadow:0 12px 36px #10251f33;display:grid;grid-template-columns:1fr 1fr 1fr .8fr auto;align-items:end;gap:12px 16px}
+.search label{min-width:0}
 .search span{gap:8px;font-size:13px}
-.search span svg{color:var(--accent);width:18px}
-.search input,.search select{padding:3px 0;margin:0;font-size:16px;font-weight:500;border:none;background:none}
-.search button,.feature .btn{background:#bc5226;height:62px}
+.search span svg{color:var(--accent);width:18px;height:18px}
+.search>button{background:#bc5226;height:var(--control);white-space:nowrap}
+.feature .btn{background:#bc5226;height:62px}
 .search button:hover,.feature .btn:hover{background:#943b16}
-.search small{grid-column:1/-1;gap:8px;font-size:12px;flex-wrap:wrap}
+.search small{grid-column:1/-1;gap:0 8px;font-size:13px;flex-wrap:wrap;border-top:1px solid var(--border)}
+.search small a{display:inline-flex;align-items:center;min-height:44px}
 .search a{color:var(--accent)}
 main{max-width:1330px;width:86%;margin:auto;padding:46px 0}
 main h2{margin:14px 0 36px}
@@ -51,7 +54,7 @@ footer{margin-top:48px;justify-content:space-between}
 label{display:block;font-size:13px;min-width:0}
 input:not([type=checkbox]),select,textarea{width:100%;min-width:0;display:block}
 label :is(input:not([type=checkbox]),select,textarea){padding:10px;border:1px solid var(--border);border-radius:9px;font-size:15px;font-weight:500;background:var(--paper);margin-top:5px}
-.search label :is(input,select){padding:2px 0;border:none;margin-top:3px}
+.search label :is(input,select){height:var(--control);padding:0 12px;margin-top:4px;font-size:16px}
 .planner{display:grid;grid-template-columns:minmax(310px,350px) 1fr;gap:32px;padding:32px 5%;align-items:start}
 .planner h2{font-size:36px}
 .chip{border-radius:26px;border:1px solid var(--border);background:var(--paper);color:var(--ink);padding:8px 14px;font-size:13px}
@@ -61,10 +64,8 @@ label :is(input:not([type=checkbox]),select,textarea){padding:10px;border:1px so
 strong{color:var(--accent)}
 [role=alert]{padding:16px;border-radius:12px;background:#ffe3cc;color:#872909}
 @media(max-width:1050px){
-.search{grid-template-columns:repeat(2,1fr);bottom:-175px}
-.search button{grid-column:1/-1}
-.hero{margin-bottom:195px}
-.search label:nth-child(even){border:none}
+.search{grid-template-columns:repeat(2,minmax(0,1fr))}
+.search>button{grid-column:1/-1}
 nav{gap:15px}.login{margin:0}
 }
 @media(max-width:850px){
@@ -75,16 +76,13 @@ nav{display:none}nav.open{display:flex;flex-direction:column;position:absolute;t
 .planner{padding:16px}
 }
 @media(max-width:620px){
-.hero{padding:132px 5% 0;margin:0;background-position:55% center}
+.hero{padding:120px 0 28px;background-position:55% center}
 .hero h1{font-size:clamp(42px,10.5vw,64px)}
 .hero h1 em{display:block}
 .hero .kicker{letter-spacing:1px;font-size:10px}
-.search{position:relative;bottom:-32px;margin-top:4px;width:100%;padding:18px;gap:16px 9px}
-.search span{font-size:11px;gap:4px}
-.search label :is(input,select){font-size:14px}
-.search small{display:block}
-.search small svg{display:none}
-.search a{display:block}
+.search{padding:16px 16px 8px;gap:12px;grid-template-columns:minmax(0,1fr)}
+.search small{font-size:12px;justify-content:center}
+.search small .demoLink{margin:0}
 main{padding-top:80px}
 .card{padding:17px}
 footer{flex-direction:column}
@@ -116,7 +114,7 @@ footer{flex-direction:column}
 .placeField .row{margin-top:8px}
 .placeField .chip{padding:6px 14px}
 .planner fieldset{min-width:0}
-@media(max-width:620px){.search .demoLink{display:block;margin:4px 0 0}.search small a{display:inline}.locationPicker{padding:17px}}
+@media(max-width:620px){.locationPicker{padding:17px}}
 .search .demoLink{min-height:44px;line-height:1.4}
 .planner .backFilters{display:none}
 @media(max-width:850px){.planner .backFilters{display:inline-flex;align-self:flex-start}}
