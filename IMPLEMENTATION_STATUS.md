@@ -1,5 +1,9 @@
 # Implementation status
 
+## GHCR release pipeline · 28 December 2026
+
+Main pushes and manual main runs call the existing checks, build an AMD64 image, smoke-test it against a temporary TLS database, then publish and verify it by digest on a fresh runner. Check the Actions summary for the actual digest. Local Maven verify passed 33 tests with one opt-in skip. Three frontend tests, the Vite build and browser production smoke passed. The local 512 MiB prod container started in 8.221 seconds and sampled 212.9 MiB. Health returned 200, anonymous private access returned 401 and V1–V4 succeeded. Render health still requires hosted verification. The previous Git-backed Blueprint is retained for reference.
+
 ## Maven Central rate limiting · 27 December 2026
 
 An independent AMD64 Docker build with an empty Maven repository resolved Spring Boot 3.5.7 and completed verify on Java 21. A repeat build reused both Maven layers. The Docker test run passed 33 tests with one opt-in skip. Local Maven verify with LIVE_SMOKE enabled passed all 34 tests. The frontend production build passed. Simulated 429s exercised the bounded 15/45/90 second retry schedule and mirror selection. Google mirror validation passed independently, and its parent POM SHA-256 matched Central and the cached copy. The actual cold build did not encounter a 429.

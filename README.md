@@ -64,7 +64,7 @@ docker compose ps
 
 Visit http://127.0.0.1:5173 once Spring finishes startup. nginx proxies /api to the internal application. No frontend key, JWT secret or separate database URL is required for Compose. Use `docker compose stop` to stop the stack while retaining the volume. Avoid sharing unredacted output from `docker compose config`.
 
-For a separately managed database, set DB_URL to a JDBC PostgreSQL URL and supply DB_USER and DB_PASSWORD to the Java process. Flyway runs at startup. The PostgreSQL role must be able to use PostGIS. For deployment push to an empty GitHub repository, prepare Neon with PostGIS, configure the Render Docker service with the prod profile, then configure Vercel with the frontend root and RENDER_ORIGIN. Follow the [configuration and acceptance checklist](DEPLOYMENT_GUIDE.md).
+For a separately managed database, set DB_URL to a JDBC PostgreSQL URL and supply DB_USER and DB_PASSWORD to the Java process. Flyway runs at startup. The PostgreSQL role must be able to use PostGIS. A push to main runs the backend publishing workflow. After its registry pull check succeeds, create a Render Existing Image web service using the GHCR digest and prod profile. Set Vercel RENDER_ORIGIN only after Render health passes. Follow the [configuration and acceptance checklist](DEPLOYMENT_GUIDE.md).
 
 ## Code guide
 

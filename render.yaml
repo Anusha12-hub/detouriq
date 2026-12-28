@@ -1,3 +1,5 @@
+# Legacy Git-backed service only. For the new GHCR service use Existing Image
+# as described in DEPLOYMENT_GUIDE.md. Do not sync this file for that service.
 services:
   - type: web
     name: detouriq

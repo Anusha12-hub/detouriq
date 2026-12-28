@@ -34,24 +34,28 @@ Use only the host from the Neon connection dialog. Supply separate credentials a
 
 [Neon PostGIS](https://neon.com/docs/extensions/postgis) · [PostgreSQL JDBC TLS](https://jdbc.postgresql.org/documentation/ssl/)
 
-## 3. Render
+## 3. Publish the backend and deploy an existing image
 
-### Maven builds and HTTP 429
+Use the [Publish backend workflow](https://github.com/Anusha12-hub/detouriq/actions/workflows/docker-publish.yml). A push to main starts it automatically. To retry, select Run workflow and choose main. The workflow calls the existing CI suite and uses Buildx with a shared GitHub Actions layer cache. After a production smoke test on disposable TLS PostGIS, it logs into GHCR using the built-in GITHUB_TOKEN. No Neon or Render credentials belong in Actions. Only the publish job has packages:write. If organization policy blocks publishing, allow Actions to publish packages and grant this repository Actions write access under the existing package's settings.
 
-Use a normal deploy of the latest commit so Render can reuse Docker layers. The parent is Spring Boot 3.5.7 with an empty relativePath. The build runs on Java 21. A POM-only test-compile step resolves the project dependencies into a builder-only layer before src is copied. The next layer runs Maven verify with the actual sources and tests, including packaging. A new builder, changed POM or changed build inputs may require new downloads. Verification may also download extra plugins. No Maven cache or settings are copied into the runtime image.
+The workflow tags `ghcr.io/anusha12-hub/detouriq-backend:latest` and a unique `sha-<full-commit>-<run-id>-<attempt>` tag. It verifies both push digests agree and pulls the digest on a fresh runner to compare the image ID and source revision. Wait for all jobs including Pull to succeed. Copy the immutable `ghcr.io/anusha12-hub/detouriq-backend@sha256:...` reference from the run summary. Digests are immutable. The workflow never reuses a release tag, but registry administrators can move tags. Keep the previous good digest for rollback.
 
-Each Maven phase has up to four attempts for temporary transfer failures, with waits of 15, 45 and 90 seconds. Maven rechecks missing releases and uses strict checksums. After two rate-limited attempts the builder switches Central to [Google's HTTPS mirror](https://docs.cloud.google.com/docs/buildpacks/java) and remembers that choice for the next layer. No Render mirror variable or repository credential is needed. Compilation, test and integrity errors require action, not retries. If both hosts are throttled, wait before redeploying and give Render support the build ID, failing host, status and UTC time. Repeated cache clears cause additional downloads.
+### Registry access
 
-To reproduce locally from the project root, run `docker build --progress=plain -t detouriq:local -f backend/Dockerfile backend`. Run `bash backend/test-build-retry.sh` to exercise simulated failures without network requests.
+Open [GitHub Packages](https://github.com/Anusha12-hub?tab=packages) and select detouriq-backend. First publication normally defaults to private. Either keep it private and give Render a GitHub Container Registry credential with a GitHub username and a PAT (classic) limited to read:packages, or choose Package settings → Danger Zone → Change visibility → Public. Public packages allow anonymous pulls. Public visibility can be irreversible. Do not put the token into application variables or the image. For a private package the account needs read access and any required SSO authorization. [GHCR authentication](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry)
 
-Leave **Docker Command** and **Pre-Deploy Command** empty. The [Docker runtime](https://render.com/docs/docker) uses the image CMD. The launcher checks basic prerequisites and execs Java as PID 1. Flyway runs during Spring startup. For a silent exit, use the [startup investigation](RENDER_STARTUP.md).
+### Render dashboard
 
-Choose the final Vercel production domain in advance. Use the exact assigned domain once known and update FRONTEND_URL if it changes. Import render.yaml as a Blueprint or configure one Docker web service manually. Choose branch main, root directory backend, Dockerfile ./Dockerfile and context . relative to that root. No custom start or build command is needed. The Java 21 non-root image starts the packaged jar. Render terminates HTTPS. The service listens on 0.0.0.0 and the supplied PORT. Health check path is /actuator/health. The blueprint requests a free instance and disables automatic deploys. Confirm availability before continuing.
+1. Keep the Git-backed service. Create a separate service via New → Web Service → Existing Image. Use the verified digest above and connect registry credentials only if private. Do not import the legacy Git-backed render.yaml or configure a Dockerfile, build context, root directory or build command.
+2. Choose a unique service name, Singapore and Free (512 MiB) if available. Stop if only paid plans are offered. Free instance hours are shared across your workspace. Avoid simultaneous production deployments of the legacy and new services. Disable automatic deploys on the old service if necessary.
+3. Leave Docker Command and Pre-Deploy Command blank. The image CMD runs /bin/sh /opt/detouriq/start.sh and execs Java. Set the health path to /actuator/health. Render supplies PORT. Enter the variables below in the new service. Leave Flyway enabled. Do not copy the read-only test settings. The first deployment creates the application schema.
+4. Confirm the digest, launcher messages, Spring prod profile, Flyway completion, Tomcat port and HTTP 200 health before changing Vercel RENDER_ORIGIN to the new Render origin and redeploying the frontend. Check anonymous GET /api/v1/journeys returns 401. If startup still exits silently, collect the service ID, deployment ID, UTC time, image digest and container start error from Render support. [Startup investigation](RENDER_STARTUP.md)
+5. Publishing to GHCR alone does not deploy a new revision. Update the service image to the next verified digest and deploy manually. For rollback choose the previous compatible digest. [Render image deployment](https://render.com/docs/deploying-an-image)
 
 | Render variable | Value |
 | --- | --- |
 | SPRING_PROFILES_ACTIVE | prod |
-| DB_URL | jdbc:postgresql://YOUR-DIRECT-HOST:5432/detouriq?sslmode=verify-full |
+| DB_URL | jdbc:postgresql://YOUR-DIRECT-HOST:5432/DATABASE?sslmode=verify-full |
 | DB_USER | Neon role name |
 | DB_PASSWORD | Neon role password stored as a Render secret |
 | FRONTEND_URL | https://YOUR-PROJECT.vercel.app with no path or trailing slash |
