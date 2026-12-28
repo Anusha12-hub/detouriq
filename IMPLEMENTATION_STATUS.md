@@ -1,5 +1,9 @@
 # Implementation status
 
+## Production audit · 28 December 2026
+
+See [production evidence and release gates](FINAL_PRODUCTION_REPORT.md). Hosted sessions, saves and five coordinate-based direct drives passed. Name search failed and Overpass supplied no usable stops. The frontend now rejects incomplete share links locally before sending a request. Six unit tests and 17 local Playwright cases passed, with four browser cases skipped. Verify the new Vercel build before marking the hosted fix complete.
+
 ## Vercel import fix · 28 December 2026
 
 The static frontend/vercel.json lists the Render /api/v1 proxy before the SPA fallback and retains the security headers. The official schema accepted this file and rejected a missing destination. Local checks passed for TypeScript, Vite, three unit tests, the production Chrome smoke test and Playwright against an isolated H2 backend. Playwright recorded no failures. Optional live-provider tests were not enabled. An isolated ESLint check covered 23 files because the project has no lint script. Maven reported 33 passed and one skipped.

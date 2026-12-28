@@ -36,8 +36,9 @@ export function Publish({data,option,user}:{data:Result,option:Option,user:boole
 }
 export function Shared(){
  const token=useLocation().hash.slice(1)
- const {data:d,error}=useQuery({queryKey:['shared',token],queryFn:()=>api<Snapshot>('shared',{token}),gcTime:0})
- return <main className="narrow stack">{error?<p role="alert">This journey link is unavailable. Check the address or ask the traveller for a new link.</p>:!d?'Opening journey…':<article className="card stack">
+ const valid=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(token)
+ const {data:d,error}=useQuery({queryKey:['shared',token],enabled:valid,queryFn:()=>api<Snapshot>('shared',{token}),gcTime:0})
+ return <main className="narrow stack">{!valid||error?<p role="alert">This journey link is unavailable. Check the address or ask the traveller for a new link.</p>:!d?'Opening journey…':<article className="card stack">
  <div className="kicker">Shared journey · {d.demo?'Simulation':'Live route snapshot'}</div>
  <h2>{d.from} → {d.to}</h2>
  <b>{time(d.duration)} · {d.distance.toFixed(1)} km · ₹{d.cost} estimated extra</b>
