@@ -49,7 +49,7 @@ Open [GitHub Packages](https://github.com/Anusha12-hub?tab=packages) and select 
 1. Keep the Git-backed service. Create a separate service via New → Web Service → Existing Image. Use the verified digest above and connect registry credentials only if private. Do not import the legacy Git-backed render.yaml or configure a Dockerfile, build context, root directory or build command.
 2. Choose a unique service name, Singapore and Free (512 MiB) if available. Stop if only paid plans are offered. Free instance hours are shared across your workspace. Avoid simultaneous production deployments of the legacy and new services. Disable automatic deploys on the old service if necessary.
 3. Leave Docker Command and Pre-Deploy Command blank. The image CMD runs /bin/sh /opt/detouriq/start.sh and execs Java. Set the health path to /actuator/health. Render supplies PORT. Enter the variables below in the new service. Leave Flyway enabled. Do not copy the read-only test settings. The first deployment creates the application schema.
-4. Confirm the digest, launcher messages, Spring prod profile, Flyway completion, Tomcat port and HTTP 200 health before changing Vercel RENDER_ORIGIN to the new Render origin and redeploying the frontend. Check anonymous GET /api/v1/journeys returns 401. If startup still exits silently, collect the service ID, deployment ID, UTC time, image digest and container start error from Render support. [Startup investigation](RENDER_STARTUP.md)
+4. Confirm the digest, launcher messages, Spring prod profile, Flyway completion, Tomcat port and HTTP 200 health before updating the API destination in frontend/vercel.json and redeploying the frontend. Check anonymous GET /api/v1/journeys returns 401. If startup still exits silently, collect the service ID, deployment ID, UTC time, image digest and container start error from Render support. [Startup investigation](RENDER_STARTUP.md)
 5. Publishing to GHCR alone does not deploy a new revision. Update the service image to the next verified digest and deploy manually. For rollback choose the previous compatible digest. [Render image deployment](https://render.com/docs/deploying-an-image)
 
 | Render variable | Value |
@@ -75,11 +75,10 @@ The production profile enforces Secure and HttpOnly session cookies with SameSit
 
 ## 4. Vercel
 
-Import the same repository, set production branch main, root frontend, framework Vite, Node 24, install command npm ci, build command npm run build and output dist. The project uses [vercel.ts](https://vercel.com/docs/project-configuration/vercel-ts) in place of the old invalid vercel.json. Do not add a second configuration. Supply the following build variables, then redeploy after changing any value.
+Import the same repository, set production branch main, root frontend, framework Vite, Node 24, install command npm ci, build command npm run build and output dist. The static frontend/vercel.json routes /api/v1/:path* to https://detouriq-api.onrender.com/api/v1/:path* before the SPA fallback. No RENDER_ORIGIN is needed. Disable previews for this production configuration. Supply the following build variables, then redeploy after changing any value.
 
 | Vercel variable | Value |
 | --- | --- |
-| RENDER_ORIGIN | https://YOUR-SERVICE.onrender.com without a trailing slash |
 | VITE_API_BASE_URL | /api/v1 |
 | VITE_ENABLE_DEMO | false |
 | VITE_TILE_URL | Optional public XYZ template, default https://tile.openstreetmap.org/{z}/{x}/{y}.png |
@@ -102,7 +101,7 @@ Review [Vercel Hobby eligibility](https://vercel.com/docs/plans/hobby), [Neon co
 ## 6. Acceptance and troubleshooting
 
 1. Confirm Render logs show successful Flyway startup and HTTPS GET /actuator/health returns UP. Check database versions with the queries below. For startup failures verify direct host, credentials, TLS trust, extension and schema rights. Keep existing migration checksums intact.
-2. Open the Vercel production URL and refresh /plan. Inspect /api/v1/me for JSON and no-store. HTML indicates a rewrite problem. A 502 may indicate cold start or incorrect RENDER_ORIGIN. A 403 calls for checking FRONTEND_URL and X-Detour. A 401 after login calls for checking Secure Set-Cookie through the proxy and the same-origin API path.
+2. Open the Vercel production URL and refresh /plan. Inspect /api/v1/me for JSON and no-store. HTML indicates a rewrite problem. A 502 may indicate cold start or an incorrect rewrite destination. A 403 calls for checking FRONTEND_URL and X-Detour. A 401 after login calls for checking Secure Set-Cookie through the proxy and the same-origin API path.
 3. Register a disposable account, log out and back in, discover Chennai to Pondicherry and London to Oxford, verify actual roads, tiles, attractions and weather. Check travel limits, add and reorder stops, ask the companion for alternatives and download a PDF. A 429 requires waiting and reviewing provider and proxy capacity.
 4. Save a journey and record expenses. Verify persistence after a new login. Check private access from another account. Publish only a test summary, open the link in a private window, revoke and reload. Confirm a community submission remains pending until moderation. Group editing is unavailable.
 5. Check mobile navigation, dark mode and deep links. Verify simulation is absent and the API rejects demo discovery. Verify failure messaging with a staging provider outage. Check backup restore and rollback procedures before public traffic.

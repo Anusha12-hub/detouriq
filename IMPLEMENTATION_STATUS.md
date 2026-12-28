@@ -1,5 +1,11 @@
 # Implementation status
 
+## Vercel import fix · 28 December 2026
+
+The static frontend/vercel.json lists the Render /api/v1 proxy before the SPA fallback and retains the security headers. The official schema accepted this file and rejected a missing destination. Local checks passed for TypeScript, Vite, three unit tests, the production Chrome smoke test and Playwright against an isolated H2 backend. Playwright recorded no failures. Optional live-provider tests were not enabled. An isolated ESLint check covered 23 files because the project has no lint script. Maven reported 33 passed and one skipped.
+
+Hosted Render returned health UP, anonymous me 200 and journeys 401. CORS allowed https://detouriq.vercel.app and rejected an unrelated origin. Vercel import, the assigned production domain and session persistence through the hosted rewrite still need verification.
+
 ## GHCR release pipeline · 28 December 2026
 
 Main pushes and manual main runs call the existing checks, build an AMD64 image, smoke-test it against a temporary TLS database, then publish and verify it by digest on a fresh runner. Check the Actions summary for the actual digest. Local Maven verify passed 33 tests with one opt-in skip. Three frontend tests, the Vite build and browser production smoke passed. The local 512 MiB prod container started in 8.221 seconds and sampled 212.9 MiB. Health returned 200, anonymous private access returned 401 and V1–V4 succeeded. Render health still requires hosted verification. The previous Git-backed Blueprint is retained for reference.

@@ -2,10 +2,11 @@
 import assert from 'node:assert/strict'
 import {chromium} from 'playwright'
 import {preview} from 'vite'
-process.env.RENDER_ORIGIN='https://backend.example.org'
-const {config}=await import('./vercel.ts')
-assert.equal(config.rewrites[0].destination,'https://backend.example.org/api/:path*')
-assert.equal(config.rewrites[1].destination,'/index.html')
+import config from './vercel.json' with {type:'json'}
+assert.deepEqual(config.rewrites, [
+  {source:'/api/v1/:path*', destination:'https://detouriq-api.onrender.com/api/v1/:path*'},
+  {source:'/(.*)', destination:'/index.html'}
+])
 const server=await preview({preview:{host:'127.0.0.1',port:0,proxy:{}}})
 let browser
 try{
