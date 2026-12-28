@@ -52,7 +52,7 @@ For a separate test, Chrome entered city coordinates through the production form
 
 ## Fix and local regression tests
 
-The shared page now checks the UUID fragment before starting the API query. Missing or malformed fragments retain the existing recovery link. Local production Chrome confirmed zero shared API requests for both cases and navigation back to the planner. A valid share was created, opened and revoked in the local regression suite. The hosted change requires a fresh Vercel deployment and retest.
+The shared page now checks the UUID fragment before starting the API query. Missing or malformed fragments retain the existing recovery link. Local production Chrome confirmed zero shared API requests for both cases and navigation back to the planner. A valid share was created, opened and revoked in the local regression suite. After push c69832a, the normal production /shared URL served index-BEnl2Y-y.js. A fresh Chrome session observed zero shared API calls and recovered to the planner. The full audit predates this small patch.
 
 - Frontend unit tests 6 passed. TypeScript, Vite production build and Chrome production smoke passed.
 - Local Playwright with isolated H2 and Vite had 17 passed, 4 skipped (optional provider and local PostgreSQL moderation scenarios). Maven had 33 passed and 1 live test skipped. Fixture-based local checks are separate from production evidence.
@@ -60,6 +60,6 @@ The shared page now checks the UUID fragment before starting the API query. Miss
 ## Open release gates
 
 1. Inspect Render outbound provider status, timeouts, throttling and configured provider identity. The observed 503s and discovery notices do not establish an upstream root cause. Recheck named locations and require a positive stop result before signing off on detour math or recommendations. No provider switch or fabricated fallback was made.
-2. Confirm Vercel deployed the fix, then check an empty share and a valid authorized share on that deployment.
+2. Check a valid authorized share on the hosted deployment. The empty-link fix passed the hosted retest.
 3. Test after a confirmed Render idle period with deployment logs available. Cold-start duration and recovery were not isolated. The first browser home heading and font check took about 27 s including client assets. This is not a server startup measurement.
 4. Remaining coverage includes real devices, other browsers, exhaustive controls and external links, production cross-account ownership and moderation, valid hosted share revocation, weather, expenses, offline recovery and load testing. No administrator credentials, private deployment logs or paid infrastructure were used.

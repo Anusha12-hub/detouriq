@@ -2,7 +2,7 @@
 
 ## Production audit · 28 December 2026
 
-See [production evidence and release gates](FINAL_PRODUCTION_REPORT.md). Hosted sessions, saves and five coordinate-based direct drives passed. Name search failed and Overpass supplied no usable stops. The frontend now rejects incomplete share links locally before sending a request. Six unit tests and 17 local Playwright cases passed, with four browser cases skipped. Verify the new Vercel build before marking the hosted fix complete.
+See [production evidence and release gates](FINAL_PRODUCTION_REPORT.md). Hosted sessions, saves and five coordinate-based direct drives passed. Name search failed and Overpass supplied no usable stops. The frontend now rejects incomplete share links locally before sending a request. Six unit tests and 17 local Playwright cases passed, with four browser cases skipped. The hosted /shared retest on the new Vercel bundle made zero shared API requests and recovered to the planner.
 
 ## Vercel import fix · 28 December 2026
 
